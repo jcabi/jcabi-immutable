@@ -174,11 +174,15 @@ public final class ArrayMap<K, V> implements ConcurrentMap<K, V> {
 
     @Override
     public boolean equals(final Object object) {
-        final Map<K, V> map = new HashMap<>(this.entries.length);
-        for (final Map.Entry<K, V> entry : this.entries) {
-            map.put(entry.getKey(), entry.getValue());
+        final boolean same;
+        if (object instanceof ArrayMap) {
+            same = this.asMap().equals(((ArrayMap<?, ?>) object).asMap());
+        } else if (object instanceof Map) {
+            same = this.asMap().equals(object);
+        } else {
+            same = false;
         }
-        return object instanceof Map && map.equals(object);
+        return same;
     }
 
     @Override
@@ -326,5 +330,13 @@ public final class ArrayMap<K, V> implements ConcurrentMap<K, V> {
         return Collections.unmodifiableSet(
             new LinkedHashSet<>(Arrays.asList(this.entries))
         );
+    }
+
+    private Map<K, V> asMap() {
+        final Map<K, V> map = new HashMap<>(this.entries.length);
+        for (final Map.Entry<K, V> entry : this.entries) {
+            map.put(entry.getKey(), entry.getValue());
+        }
+        return map;
     }
 }

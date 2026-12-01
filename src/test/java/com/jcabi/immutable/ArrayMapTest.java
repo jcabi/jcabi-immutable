@@ -5,6 +5,7 @@
 package com.jcabi.immutable;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -242,6 +243,18 @@ final class ArrayMapTest {
         MatcherAssert.assertThat(
             "ArrayMap and an equivalent JDK map must be equal both ways",
             immutable.equals(jdk) && jdk.equals(immutable),
+            Matchers.equalTo(true)
+        );
+    }
+
+    @Test
+    void equalsItselfWithNullKey() {
+        final Map<String, Integer> source = new HashMap<>();
+        source.put(null, 1);
+        final Map<String, Integer> immutable = new ArrayMap<>(source);
+        MatcherAssert.assertThat(
+            "ArrayMap with a null key must be equal to itself",
+            immutable.equals(immutable),
             Matchers.equalTo(true)
         );
     }
