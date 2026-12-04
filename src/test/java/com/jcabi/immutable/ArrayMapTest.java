@@ -260,6 +260,17 @@ final class ArrayMapTest {
     }
 
     @Test
+    void equalsCopyWithNullKey() {
+        final Map<String, Integer> source = new HashMap<>();
+        source.put(null, 1);
+        MatcherAssert.assertThat(
+            "ArrayMaps copied from the same source with a null key must be equal",
+            new ArrayMap<>(source).equals(new ArrayMap<>(source)),
+            Matchers.equalTo(true)
+        );
+    }
+
+    @Test
     void matchesJdkMapHashCode() {
         MatcherAssert.assertThat(
             "ArrayMap hash code must follow the Map contract",
