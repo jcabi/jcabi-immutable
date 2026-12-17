@@ -211,7 +211,7 @@ public final class ArrayMap<K, V> implements ConcurrentMap<K, V> {
     public boolean containsKey(final Object key) {
         boolean contains = false;
         for (final Map.Entry<K, V> entry : this.entries) {
-            if (entry.getKey().equals(key)) {
+            if (Objects.equals(entry.getKey(), key)) {
                 contains = true;
                 break;
             }
@@ -235,7 +235,7 @@ public final class ArrayMap<K, V> implements ConcurrentMap<K, V> {
     public V get(final Object key) {
         V value = null;
         for (final Map.Entry<K, V> entry : this.entries) {
-            if (entry.getKey().equals(key)) {
+            if (Objects.equals(entry.getKey(), key)) {
                 value = entry.getValue();
                 break;
             }

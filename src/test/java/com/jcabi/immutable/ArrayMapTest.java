@@ -271,6 +271,28 @@ final class ArrayMapTest {
     }
 
     @Test
+    void containsNullKey() {
+        final Map<String, Integer> source = new HashMap<>();
+        source.put(null, 1);
+        MatcherAssert.assertThat(
+            "ArrayMap must find a null key instead of throwing",
+            new ArrayMap<>(source).containsKey(null),
+            Matchers.equalTo(true)
+        );
+    }
+
+    @Test
+    void getsValueByNullKey() {
+        final Map<String, Integer> source = new HashMap<>();
+        source.put(null, 1);
+        MatcherAssert.assertThat(
+            "ArrayMap must return the value stored under a null key",
+            new ArrayMap<>(source).get(null),
+            Matchers.equalTo(1)
+        );
+    }
+
+    @Test
     void matchesJdkMapHashCode() {
         MatcherAssert.assertThat(
             "ArrayMap hash code must follow the Map contract",
