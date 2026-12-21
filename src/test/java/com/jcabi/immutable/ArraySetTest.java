@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.Set;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -76,6 +77,92 @@ final class ArraySetTest {
             "should encapsulate iterable",
             new ArraySet<>(Arrays.asList(10, 5)),
             Matchers.hasItem(10)
+        );
+    }
+
+    @Test
+    void fillsTypedArrayOfSmallerSize() {
+        MatcherAssert.assertThat(
+            "should keep the component type of the given array",
+            new ArraySet<>(Arrays.asList("alpha", "beta")).toArray(new String[0]),
+            Matchers.arrayContaining("alpha", "beta")
+        );
+    }
+
+    @Test
+    void reusesTypedArrayOfLargerSize() {
+        final String[] given = {"old", "old", "old", "old"};
+        new ArraySet<>(Arrays.asList("alpha", "beta")).toArray(given);
+        MatcherAssert.assertThat(
+            "should put null right after the last item",
+            given,
+            Matchers.arrayContaining("alpha", "beta", null, "old")
+        );
+    }
+
+    @Test
+    void reportsNullArraySetConstructorArgument() {
+        MatcherAssert.assertThat(
+            Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new ArraySet<String>((ArraySet<String>) null)
+            ).getMessage(),
+            Matchers.equalTo("ArraySet argument of ArraySet ctor can't be NULL")
+        );
+    }
+
+    @Test
+    void reportsNullCollectionConstructorArgument() {
+        MatcherAssert.assertThat(
+            Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new ArraySet<String>((Collection<String>) null)
+            ).getMessage(),
+            Matchers.equalTo("Collection argument of ArraySet ctor can't be NULL")
+        );
+    }
+
+    @Test
+    void reportsNullIterableConstructorArgument() {
+        MatcherAssert.assertThat(
+            Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new ArraySet<String>((Iterable<String>) null)
+            ).getMessage(),
+            Matchers.equalTo("Iterable argument of ArraySet ctor can't be NULL")
+        );
+    }
+
+    @Test
+    void reportsNullValueToAdd() {
+        MatcherAssert.assertThat(
+            Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new ArraySet<String>().with((String) null)
+            ).getMessage(),
+            Matchers.equalTo("argument of ArraySet#with() can't be NULL")
+        );
+    }
+
+    @Test
+    void reportsNullCollectionToAdd() {
+        MatcherAssert.assertThat(
+            Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new ArraySet<String>().with((Collection<String>) null)
+            ).getMessage(),
+            Matchers.equalTo("arguments of ArraySet#with() can't be NULL")
+        );
+    }
+
+    @Test
+    void reportsNullValueToRemove() {
+        MatcherAssert.assertThat(
+            Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new ArraySet<String>().without((String) null)
+            ).getMessage(),
+            Matchers.equalTo("argument of ArraySet#without() can't be NULL")
         );
     }
 

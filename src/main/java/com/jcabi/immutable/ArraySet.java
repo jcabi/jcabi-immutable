@@ -212,12 +212,18 @@ public final class ArraySet<T> implements Set<T> {
     @SuppressWarnings("TypeParameterShadowing")
     public <T> T[] toArray(final T[] array) {
         final T[] dest;
-        if (array.length == this.values.length) {
-            dest = array;
+        final int size = this.values.length;
+        if (array.length < size) {
+            dest = (T[]) Arrays.copyOf(
+                this.values, size, array.getClass()
+            );
         } else {
-            dest = (T[]) new Object[this.values.length];
+            dest = array;
+            System.arraycopy(this.values, 0, dest, 0, size);
+            if (array.length > size) {
+                Arrays.fill(dest, size, size + 1, null);
+            }
         }
-        System.arraycopy(this.values, 0, dest, 0, this.values.length);
         return dest;
     }
 
@@ -262,13 +268,9 @@ public final class ArraySet<T> implements Set<T> {
         throw new UnsupportedOperationException();
     }
 
-    private void throwIfArgumentIsNull(final Object obj, final String which) {
+    private void throwIfArgumentIsNull(final Object obj, final String message) {
         if (obj == null) {
-            throw new IllegalArgumentException(
-                String.format(
-                    "%s argument of ArraySortedSet ctor can't be NULL", which
-                )
-            );
+            throw new IllegalArgumentException(message);
         }
     }
 }
