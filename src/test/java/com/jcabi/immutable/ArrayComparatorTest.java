@@ -22,4 +22,23 @@ final class ArrayComparatorTest {
             Matchers.greaterThan(0)
         );
     }
+
+    @Test
+    void neutralComparatorFindsItemEqualToItself() {
+        MatcherAssert.assertThat(
+            "Neutral comparator must treat an item as equivalent to itself",
+            new ArrayComparator.Neutral<String>().compare("a", "a"),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    void neutralComparatorIsSymmetric() {
+        final ArrayComparator<String> cmp = new ArrayComparator.Neutral<>();
+        MatcherAssert.assertThat(
+            "Neutral comparator must give opposite signs for swapped items",
+            Integer.signum(cmp.compare("a", "b")),
+            Matchers.equalTo(-Integer.signum(cmp.compare("b", "a")))
+        );
+    }
 }

@@ -63,6 +63,35 @@ final class ArraySortedSetTest {
     }
 
     @Test
+    void keepsOneOfDuplicatesWithNeutralComparator() {
+        MatcherAssert.assertThat(
+            "Neutral comparator must not let duplicates into the set",
+            new ArraySortedSet<>(new ArrayComparator.Neutral<String>(), "a", "a"),
+            Matchers.hasSize(1)
+        );
+    }
+
+    @Test
+    void findsItemWithNeutralComparator() {
+        MatcherAssert.assertThat(
+            "Neutral comparator must let the set find its own item",
+            new ArraySortedSet<>(new ArrayComparator.Neutral<String>(), "a")
+                .contains("a"),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void removesItemWithNeutralComparator() {
+        MatcherAssert.assertThat(
+            "Neutral comparator must let the set remove its own item",
+            new ArraySortedSet<>(new ArrayComparator.Neutral<String>(), "a", "a")
+                .without("a"),
+            Matchers.empty()
+        );
+    }
+
+    @Test
     void worksAsNormalSortedSetContainingItem() {
         MatcherAssert.assertThat(
             "should work as sorted set",

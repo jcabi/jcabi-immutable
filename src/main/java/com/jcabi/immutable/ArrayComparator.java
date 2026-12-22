@@ -51,7 +51,7 @@ public interface ArrayComparator<T> extends Comparator<T> {
     }
 
     /**
-     * Neutral comparator (never compares).
+     * Neutral comparator (treats all elements as equivalent).
      *
      * @param <T> Type of argument
      * @since 1.0
@@ -79,7 +79,7 @@ public interface ArrayComparator<T> extends Comparator<T> {
         @Override
         @SuppressWarnings("UnusedVariable")
         public int compare(final T left, final T right) {
-            return 1;
+            return 0;
         }
     }
 
