@@ -5,6 +5,7 @@
 package com.jcabi.immutable;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -230,6 +231,73 @@ final class ArrayMapTest {
                 new ArrayMap<Integer, String>().with(10, "")
             ),
             Matchers.hasKey(10)
+        );
+    }
+
+    @Test
+    void equalsEquivalentJdkMapSymmetrically() {
+        final Map<String, Integer> jdk = new LinkedHashMap<>();
+        jdk.put("alpha", 1);
+        final Map<String, Integer> immutable =
+            new ArrayMap<String, Integer>().with("alpha", 1);
+        MatcherAssert.assertThat(
+            "ArrayMap and an equivalent JDK map must be equal both ways",
+            immutable.equals(jdk) && jdk.equals(immutable),
+            Matchers.equalTo(true)
+        );
+    }
+
+    @Test
+    void equalsItselfWithNullKey() {
+        final Map<String, Integer> source = new HashMap<>();
+        source.put(null, 1);
+        final Map<String, Integer> immutable = new ArrayMap<>(source);
+        MatcherAssert.assertThat(
+            "ArrayMap with a null key must be equal to itself",
+            immutable.equals(immutable),
+            Matchers.equalTo(true)
+        );
+    }
+
+    @Test
+    void equalsCopyWithNullKey() {
+        final Map<String, Integer> source = new HashMap<>();
+        source.put(null, 1);
+        MatcherAssert.assertThat(
+            "ArrayMaps copied from the same source with a null key must be equal",
+            new ArrayMap<>(source).equals(new ArrayMap<>(source)),
+            Matchers.equalTo(true)
+        );
+    }
+
+    @Test
+    void containsNullKey() {
+        final Map<String, Integer> source = new HashMap<>();
+        source.put(null, 1);
+        MatcherAssert.assertThat(
+            "ArrayMap must find a null key instead of throwing",
+            new ArrayMap<>(source).containsKey(null),
+            Matchers.equalTo(true)
+        );
+    }
+
+    @Test
+    void getsValueByNullKey() {
+        final Map<String, Integer> source = new HashMap<>();
+        source.put(null, 1);
+        MatcherAssert.assertThat(
+            "ArrayMap must return the value stored under a null key",
+            new ArrayMap<>(source).get(null),
+            Matchers.equalTo(1)
+        );
+    }
+
+    @Test
+    void matchesJdkMapHashCode() {
+        MatcherAssert.assertThat(
+            "ArrayMap hash code must follow the Map contract",
+            new ArrayMap<String, Integer>().with("alpha", 1).hashCode(),
+            Matchers.equalTo(Map.of("alpha", 1).hashCode())
         );
     }
 }

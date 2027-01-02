@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -164,15 +165,24 @@ public final class ArrayMap<K, V> implements ConcurrentMap<K, V> {
 
     @Override
     public int hashCode() {
-        return Arrays.hashCode(this.entries);
+        int code = 0;
+        for (final Map.Entry<K, V> entry : this.entries) {
+            code += entry.hashCode();
+        }
+        return code;
     }
 
     @Override
     public boolean equals(final Object object) {
-        return object instanceof ArrayMap
-            && Arrays.deepEquals(
-                this.entries, ArrayMap.class.cast(object).entries
-            );
+        final boolean same;
+        if (object instanceof ArrayMap) {
+            same = this.asMap().equals(((ArrayMap<?, ?>) object).asMap());
+        } else if (object instanceof Map) {
+            same = this.asMap().equals(object);
+        } else {
+            same = false;
+        }
+        return same;
     }
 
     @Override
@@ -201,7 +211,7 @@ public final class ArrayMap<K, V> implements ConcurrentMap<K, V> {
     public boolean containsKey(final Object key) {
         boolean contains = false;
         for (final Map.Entry<K, V> entry : this.entries) {
-            if (entry.getKey().equals(key)) {
+            if (Objects.equals(entry.getKey(), key)) {
                 contains = true;
                 break;
             }
@@ -225,7 +235,7 @@ public final class ArrayMap<K, V> implements ConcurrentMap<K, V> {
     public V get(final Object key) {
         V value = null;
         for (final Map.Entry<K, V> entry : this.entries) {
-            if (entry.getKey().equals(key)) {
+            if (Objects.equals(entry.getKey(), key)) {
                 value = entry.getValue();
                 break;
             }
@@ -320,5 +330,13 @@ public final class ArrayMap<K, V> implements ConcurrentMap<K, V> {
         return Collections.unmodifiableSet(
             new LinkedHashSet<>(Arrays.asList(this.entries))
         );
+    }
+
+    private Map<K, V> asMap() {
+        final Map<K, V> map = new HashMap<>(this.entries.length);
+        for (final Map.Entry<K, V> entry : this.entries) {
+            map.put(entry.getKey(), entry.getValue());
+        }
+        return map;
     }
 }
